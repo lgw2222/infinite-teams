@@ -1,7 +1,7 @@
 {
  "name": "Team Hub",
  "short_name": "Team Hub",
- "description": "Arkansas, WVU, Athletics, Kings, Sixers and Lakers in one app: live scores, schedules, stats, history, highlights and fan feeds.",
+ "description": "Arkansas, Auburn, Harding, WVU, Athletics, Kings, Sixers and Lakers in one app: live scores, schedules, stats, history, highlights and fan feeds.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

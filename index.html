@@ -114,6 +114,7 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:16/9}
 <main id="app"></main>
 <script>
 /* ===== Teams ===== */
+const OFF_HARDING=[['🏈 Football','https://hardingsports.com/sports/football/schedule'],['🏀 Men\'s basketball','https://hardingsports.com/sports/mens-basketball/schedule'],['🏀 Women\'s basketball','https://hardingsports.com/sports/womens-basketball/schedule'],['⚾ Baseball','https://hardingsports.com/sports/baseball/schedule'],['🥎 Softball','https://hardingsports.com/sports/softball/schedule'],['🏐 Volleyball','https://hardingsports.com/sports/womens-volleyball/schedule'],['⚽ Women\'s soccer','https://hardingsports.com/sports/womens-soccer/schedule'],['🏃 Track & cross country','https://hardingsports.com/sports/mens-track-and-field/schedule'],['🏠 All Harding sports','https://hardingsports.com/']];
 const TEAMS=[
 {key:'arkfb',name:'Arkansas Football',short:'Hogs FB',sport:'football',league:'college-football',id:8,college:1,color:'#9D2235',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/8.png',
  al:['arkansas football','razorbacks football','hogs football','arkansas fb','ark fb','hogs fb','arkansas','razorbacks','hogs','ark'],
@@ -121,6 +122,18 @@ const TEAMS=[
 {key:'arkbb',name:'Arkansas Basketball',short:'Hogs Hoops',sport:'basketball',league:'mens-college-basketball',id:8,college:1,color:'#9D2235',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/8.png',
  al:['arkansas basketball','razorbacks basketball','hogs basketball','arkansas hoops','hogs hoops','arkansas bb','ark bb','arkansas','razorbacks','hogs','ark'],
  bsky:['Arkansas Razorbacks basketball','Arkansas basketball','Calipari'],x:'RazorbackMBB',ig:'razorbackmbb',tags:['WPS','GoHogs'],reddit:[['razorbacks','basketball'],['CollegeBasketball','Arkansas']],people:[['Trey Biddy','Hogs+']]},
+{key:'aubfb',name:'Auburn Football',short:'Auburn FB',sport:'football',league:'college-football',id:2,college:1,color:'#0C2340',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/2.png',
+ al:['auburn football','auburn tigers football','auburn fb','aub fb','auburn','aub','war eagle'],
+ bsky:['Auburn football','Auburn Tigers football','#WarEagle'],x:'AuburnFootball',ig:'auburnfootball',tags:['WarEagle','WDE'],reddit:[['wde','football'],['CFB','Auburn']],people:[]},
+{key:'aubbb',name:'Auburn Basketball',short:'Auburn Hoops',sport:'basketball',league:'mens-college-basketball',id:2,college:1,color:'#0C2340',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/2.png',
+ al:['auburn basketball','auburn tigers basketball','auburn hoops','auburn bb','aub bb','auburn','aub','war eagle'],
+ bsky:['Auburn basketball','Auburn Tigers basketball','#WarEagle'],x:'AuburnMBB',ig:'auburnmbb',tags:['WarEagle','WDE'],reddit:[['wde','basketball'],['CollegeBasketball','Auburn']],people:[]},
+{key:'hardfb',name:'Harding Football',short:'Harding FB',sport:'football',league:'college-football',id:2264,college:1,color:'#B8860B',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/2264.png',
+ al:['harding football','harding bisons football','harding fb','bisons football','harding','bisons','searcy'],
+ bsky:['Harding Bisons football','Harding football','Harding University'],xq:'Harding Bisons',tags:['HardingBisons','BisonPride'],reddit:[['CFB','Harding']],people:[],official:OFF_HARDING},
+{key:'hardbb',name:'Harding Basketball',short:'Harding Hoops',sport:'basketball',league:'mens-college-basketball',id:2264,college:1,color:'#B8860B',logo:'https://a.espncdn.com/i/teamlogos/ncaa/500/2264.png',
+ al:['harding basketball','harding bisons basketball','harding hoops','harding bb','bisons basketball','harding','bisons','searcy'],
+ bsky:['Harding Bisons basketball','Harding University','Harding Bisons'],xq:'Harding Bisons',tags:['HardingBisons','BisonPride'],reddit:[['CollegeBasketball','Harding']],people:[],official:OFF_HARDING},
 {key:'athletics',name:'Athletics',short:"A's",sport:'baseball',league:'mlb',id:11,color:'#003831',logo:'https://a.espncdn.com/i/teamlogos/mlb/500/oak.png',
  al:['athletics',"a's",'as','oakland athletics','sacramento athletics','oakland','ath','oak'],
  bsky:['Athletics MLB',"A's baseball",'#Athletics'],x:'Athletics',ig:'athletics',tags:['Athletics'],reddit:[['OaklandAthletics',''],['baseball','Athletics']],people:[['Martín Gallegos','MLB.com']]},
@@ -171,6 +184,7 @@ const xSearch=q=>`https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
 const xPeople=q=>`https://x.com/search?q=${encodeURIComponent(q)}&f=user`;
 const espnTeam=t=>`https://www.espn.com/${t.league}/team/_/id/${t.id}`;
 
+const officialCard=t=>t.official?`<div class="card"><div class="b">All Harding sports <span class="mut sm">official site</span></div>${t.official.map(([n,u])=>`<a class="btn" target="_blank" rel="noopener" href="${u}">${n}</a>`).join('')}</div>`:'';
 /* ===== Visible teams (settings) ===== */
 function myTeams(){try{const s=JSON.parse(localStorage.getItem('th_teams')||'null');if(Array.isArray(s)){const list=s.map(o=>({...TMAP[o.k],on:o.on})).filter(x=>x.key);TEAMS.forEach(t=>{if(!list.find(x=>x.key===t.key))list.push({...t,on:true});});return list;}}catch(e){}return TEAMS.map(t=>({...t,on:true}));}
 function saveTeams(list){try{localStorage.setItem('th_teams',JSON.stringify(list.map(t=>({k:t.key,on:t.on}))));}catch(e){}}
@@ -233,7 +247,7 @@ async function vHome(k,soft){const list=myTeams().filter(t=>t.on);
    try{const d=await schedule(t,curSeason(t)-1);return{t,...d,prev:true};}catch(e2){return{t,err:e};}})));
  if(k!==tok)return;
  anyLive=false;const live=[],up=[],recent=[];
- const cards=data.map(d=>{const{t}=d;if(d.err)return`<a class="tc" style="--tcol:${t.color}" href="#/t/${t.key}"><div class="top"><img src="${t.logo}" alt=""><div><div class="nm">${esc(t.name)}</div><div class="mut sm">Couldn't load</div></div></div></a>`;
+ const cards=data.map(d=>{const{t}=d;if(d.err)return`<a class="tc" style="--tcol:${t.color}" href="#/t/${t.key}"><div class="top"><img src="${t.logo}" alt=""><div><div class="nm">${esc(t.name)}</div><div class="mut sm">${t.official?'Tap for schedule links':"Couldn't load"}</div></div></div></a>`;
   const g=d.games,s=summarize(g),lv=g.find(x=>x.state==='in'),nx=g.find(x=>x.state==='pre'&&x.date>Date.now()-3*3600e3),ls=[...g].reverse().find(x=>x.completed);
   if(lv){anyLive=true;live.push({t,g:lv});}
   g.filter(x=>x.state==='pre'&&x.date>Date.now()-3*3600e3).slice(0,3).forEach(x=>up.push({t,g:x}));
@@ -270,7 +284,7 @@ async function vTeam(k,t,tab,year,soft){const cy=curSeason(t);let y=year||cy;con
   <select style="margin-top:6px" onchange="location.hash='#/t/${t.key}/${tab}/'+this.value">${seasons.map(s=>`<option value="${s}" ${s===y?'selected':''}>${seasonLabel(t,s)}${s===cy?' (current)':''}</option>`).join('')}</select></div></div>
   <div class="tabs">${tabs.map(x=>`<a class="tab ${x===tab?'on':''}" href="#/t/${t.key}/${x}/${y}">${names[x]}</a>`).join('')}</div>`;};
  if(!soft)setApp(head(null)+`<div id="tb">${spin()}</div>`,k);
- let d=null;try{d=await schedule(t,y);}catch(e){if(tab==='games'){setApp(head(null)+errBox(e),k);return;}}
+ let d=null;try{d=await schedule(t,y);}catch(e){if(tab==='games'){setApp(head(null)+(t.official?officialCard(t)+'<div class="err">ESPN doesn\'t carry this schedule. Use the official Harding links above.</div>':errBox(e)),k);return;}}
  if(k!==tok)return;
  if(!soft)setApp(head(d)+`<div id="tb">${spin()}</div>`,k);else{setApp(head(d)+`<div id="tb">${$('#tb')?$('#tb').innerHTML:''}</div>`,k);}
  const tb=$('#tb');
@@ -292,7 +306,8 @@ function tGames(k,t,y,d,isCur){const g=d.games,s=summarize(g);anyLive=anyLive||g
  if(isCur)html+=`<div id="hlrow"></div>`;
  const groups=[['2','Regular season'],['3','Postseason']];
  groups.forEach(([ty,nm])=>{const gg=g.filter(x=>x.type===ty||(ty==='2'&&!['3'].includes(x.type)));if(gg.length)html+=`<div class="h2">${nm} <span class="mut sm">${gg.length} games</span></div><div class="card list">${gg.map(x=>gameRow(t,x)).join('')}</div>`;});
- if(!g.length)html+='<div class="err">No games found for this season.</div>';
+ if(!g.length)html+=t.official?'<div class="err">ESPN has no games for this season. Use the official Harding links above.</div>':'<div class="err">No games found for this season.</div>';
+ html=officialCard(t)+html;
  setApp2('#tb',html,k);
  if(isCur){const target=g.find(x=>x.state==='in')||[...g].reverse().find(x=>x.completed);if(target)hlRow(k,t,target);}}
 function setApp2(sel,html,k){if(k!==tok)return;const el=$(sel);if(el)el.innerHTML=html;}
@@ -329,8 +344,8 @@ function postHtml(p){const a=p.author||{},rkey=String(p.uri||'').split('/').pop(
  <div class="tx">${esc(p.record?.text||'')}</div>${img?`<img class="pi" src="${esc(img)}" alt="" loading="lazy">`:''}<div class="row mut sm" style="margin-top:6px">♥ ${p.likeCount||0} · ↻ ${p.repostCount||0} · 💬 ${p.replyCount||0}<span class="sp"></span><a href="https://bsky.app/profile/${esc(a.handle)}/post/${esc(rkey)}" target="_blank" rel="noopener">Open ↗</a></div></div>`;}
 let socialState={q:0,sort:'latest'};
 async function tSocial(k,t){const s=socialState;if(s.q>=t.bsky.length)s.q=0;
- const off=[['𝕏 X',xUrl(t.x)],['📸 Instagram',`https://instagram.com/${t.ig}`],['🎵 TikTok',`https://www.tiktok.com/search?q=${encodeURIComponent(t.name)}`],['▶️ YouTube',`https://www.youtube.com/results?search_query=${encodeURIComponent(t.name+' highlights')}`],['ESPN',espnTeam(t)]];
- setApp2('#tb',`<div class="card"><div class="b">Live right now</div><div>${t.tags.map(h=>`<a class="btn" target="_blank" rel="noopener" href="${xSearch('#'+h)}">#${esc(h)} on X</a>`).join('')}${t.tags.slice(0,1).map(h=>`<a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/explore/tags/${encodeURIComponent(h.toLowerCase())}/">#${esc(h)} on IG</a>`).join('')}</div></div>
+ const off=[['𝕏 X',t.x?xUrl(t.x):xPeople(t.xq)],...(t.ig?[['📸 Instagram',`https://instagram.com/${t.ig}`]]:[['📸 Instagram',`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(t.xq||t.name)}`]]),['🎵 TikTok',`https://www.tiktok.com/search?q=${encodeURIComponent(t.name)}`],['▶️ YouTube',`https://www.youtube.com/results?search_query=${encodeURIComponent(t.name+' highlights')}`],['ESPN',espnTeam(t)]];
+ setApp2('#tb',`${officialCard(t)}<div class="card"><div class="b">Live right now</div><div>${t.tags.map(h=>`<a class="btn" target="_blank" rel="noopener" href="${xSearch('#'+h)}">#${esc(h)} on X</a>`).join('')}${t.tags.slice(0,1).map(h=>`<a class="btn" target="_blank" rel="noopener" href="https://www.instagram.com/explore/tags/${encodeURIComponent(h.toLowerCase())}/">#${esc(h)} on IG</a>`).join('')}</div></div>
  <div class="card"><div class="b">Official accounts</div>${off.map(([n,u])=>`<a class="btn" target="_blank" rel="noopener" href="${u}">${n}</a>`).join('')}</div>
  <div class="card"><div class="b">Reddit</div>${t.reddit.map(([sub,q])=>`<a class="btn" target="_blank" rel="noopener" href="https://www.reddit.com/r/${sub}/${q?'search/?q='+encodeURIComponent(q)+'&restrict_sr=1&sort=new':'hot/'}">r/${sub}${q?' · '+esc(q):''}</a>`).join('')}</div>
  ${t.people.length?`<div class="card"><div class="b">People to follow</div>${t.people.map(([n,o])=>`<a class="btn" target="_blank" rel="noopener" href="${xPeople(n)}">${esc(n)} <span class="mut sm">${esc(o)}</span></a>`).join('')}<div class="mut sm">Opens an X people search, so a changed handle never breaks the link.</div></div>`:''}
@@ -415,7 +430,7 @@ async function vPlayer(k,t,id){document.body.style.setProperty('--tcol',t.color)
 /* ===== Search ===== */
 const LGMAP={46:['basketball','nba'],10:['baseball','mlb'],23:['football','college-football'],41:['basketball','mens-college-basketball']};
 function vSearch(k,q){setApp(`<input id="sq" value="${esc(q)}" placeholder="Team + year, or a player" autofocus onkeydown="if(event.key==='Enter')location.replace('#/s/'+encodeURIComponent(this.value))">
- <div class="mut sm" style="margin:8px 2px">Try “Lakers 2020”, “Arkansas hoops 1994”, “WVU 2007”, “A's 2002”.</div><div id="sr"></div>`,k);
+ <div class="mut sm" style="margin:8px 2px">Try “Lakers 2020”, “Arkansas hoops 1994”, “WVU 2007”, “Auburn hoops 2019”, “Harding 2023”.</div><div id="sr"></div>`,k);
  const i=$('#sq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}
  if(!q.trim())return;doSearch(k,q.trim());}
 async function doSearch(k,q){const ql=' '+q.toLowerCase().replace(/[^a-z0-9' -]/g,' ')+' ';const ym=q.match(/(\d{4})(?:\s*[-–\/]\s*(\d{2,4}))?/);
