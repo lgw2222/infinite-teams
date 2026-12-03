@@ -1,0 +1,22 @@
+{
+ "name": "Team Hub",
+ "short_name": "Team Hub",
+ "description": "Arkansas, WVU, Athletics, Kings, Sixers and Lakers in one app: live scores, schedules, stats, history, highlights and fan feeds.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0b0f17",
+ "theme_color": "#0b0f17",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Arkansas Football", "short_name": "Hogs FB", "url": "./?team=arkfb", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Arkansas Basketball", "short_name": "Hogs Hoops", "url": "./?team=arkbb", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "Lakers", "short_name": "Lakers", "url": "./?team=lakers", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+  {"name": "WVU Basketball", "short_name": "WVU Hoops", "url": "./?team=wvubb", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+ ]
+}
